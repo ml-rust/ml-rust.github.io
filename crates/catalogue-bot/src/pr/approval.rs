@@ -105,7 +105,7 @@ pub fn approval_event(events: &[IssueEvent], labeled: bool) -> ApprovalSource {
         Some(approver) => ApprovalSource::Approved(ApprovalEvent {
             approver,
             at: last.created_at,
-            date: Date::from(last.created_at.to_zoned(TimeZone::UTC).date()),
+            date: Date::from(last.created_at.to_zoned_datetime(TimeZone::UTC).date()),
         }),
         None => ApprovalSource::NotUser(NOT_USER),
     }

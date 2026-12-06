@@ -112,7 +112,7 @@ pub fn run_pass(
         main: &main.sources,
         main_sha: &main.sha,
         snapshot: snapshot.as_ref().map(|found| &found.snapshot),
-        today: Date::from(now.to_zoned(TimeZone::UTC).date()),
+        today: Date::from(now.to_zoned_datetime(TimeZone::UTC).date()),
         now: now.as_second(),
     };
     let mut report = RunReport {

@@ -105,7 +105,7 @@ impl Dump {
     /// An empty dump taken on [`today`].
     pub(crate) fn new() -> Self {
         let timestamp = day(2026, 11, 3)
-            .to_zoned(TimeZone::UTC)
+            .to_zoned_datetime(TimeZone::UTC)
             .expect("zoned")
             .timestamp();
         Self {
@@ -158,7 +158,7 @@ impl Dump {
     ) {
         let created_at = date
             .at(12, 0, 0, 0)
-            .to_zoned(TimeZone::UTC)
+            .to_zoned_datetime(TimeZone::UTC)
             .expect("zoned")
             .timestamp();
         let row = VersionRow {

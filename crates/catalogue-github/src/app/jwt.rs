@@ -89,7 +89,7 @@ mod tests {
         let jwt = app_jwt(&key, 1, Timestamp::UNIX_EPOCH).expect("signs");
         let mut validation = Validation::new(Algorithm::RS256);
         validation.validate_exp = false;
-        let wrong = DecodingKey::from_secret(b"not the key");
+        let wrong = DecodingKey::from_secret(b"not the key").expect("secret");
         assert!(decode::<ReadClaims>(jwt.expose(), &wrong, &validation).is_err());
     }
 }

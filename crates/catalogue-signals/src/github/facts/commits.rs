@@ -39,7 +39,7 @@ fn human_days(history: &History) -> impl Iterator<Item = Date> + '_ {
                 return None;
             }
             let when = commit.committed_date.parse::<Timestamp>().ok()?;
-            Some(when.to_zoned(TimeZone::UTC).date())
+            Some(when.to_zoned_datetime(TimeZone::UTC).date())
         })
 }
 

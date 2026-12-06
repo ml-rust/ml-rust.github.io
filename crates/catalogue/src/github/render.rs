@@ -8,7 +8,7 @@ use crate::render::{NONE, or_none};
 
 /// The UTC date of a timestamp, as `YYYY-MM-DD`.
 fn day(when: Timestamp) -> String {
-    when.to_zoned(TimeZone::UTC).date().to_string()
+    when.to_zoned_datetime(TimeZone::UTC).date().to_string()
 }
 
 /// The `key: value` lines of one repo, with no trailing newline.

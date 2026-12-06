@@ -37,7 +37,7 @@ fn is_maintainer(association: Option<&str>) -> bool {
 
 /// The UTC date of a timestamp.
 fn day_of(when: Timestamp) -> Date {
-    when.to_zoned(TimeZone::UTC).date()
+    when.to_zoned_datetime(TimeZone::UTC).date()
 }
 
 /// The whole days from `from` to `to`, zero when `to` is earlier.

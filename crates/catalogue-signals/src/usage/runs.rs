@@ -138,7 +138,7 @@ mod tests {
 
     fn version(crate_id: u32, num: &str, day: i8, yanked: bool) -> VersionRow {
         let created_at = date(2026, 1, day)
-            .to_zoned(jiff::tz::TimeZone::UTC)
+            .to_zoned_datetime(jiff::tz::TimeZone::UTC)
             .map(|zoned| zoned.timestamp())
             .unwrap_or_default();
         VersionRow {

@@ -37,7 +37,7 @@ pub fn search_repos(
     rules: &GithubRules,
     pacing: &mut dyn Pacer,
 ) -> Result<GithubFound, GithubError> {
-    let today = Timestamp::now().to_zoned(TimeZone::UTC).date();
+    let today = Timestamp::now().to_zoned_datetime(TimeZone::UTC).date();
     search_repos_on(transport, token, rules, pacing, today)
 }
 

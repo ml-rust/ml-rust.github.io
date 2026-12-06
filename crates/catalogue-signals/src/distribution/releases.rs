@@ -130,7 +130,7 @@ fn summarize(url: &str, listed: Vec<Release>) -> Result<ReleaseDownloads, Distri
 /// The UTC day of the timestamp `text`.
 fn day(url: &str, text: &str) -> Result<Date, DistributionError> {
     let date = parse_timestamp(API, url, "published_at", text)?
-        .to_zoned(TimeZone::UTC)
+        .to_zoned_datetime(TimeZone::UTC)
         .date();
     Date::new(date.year(), date.month(), date.day()).map_err(|_| DistributionError::BadField {
         api: API,
