@@ -1,0 +1,40 @@
+# Auto-label form issues when GitHub omits template labels (for example,
+# external contributors or CLI-created issues).
+
+name: Label Issues
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: read
+
+jobs:
+  label:
+    name: Add form label
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Apply form label from title prefix
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+        run: |
+          label=""
+          case "$ISSUE_TITLE" in
+            "[submit] "*|"[submit]") label="submit" ;;
+            "[correctness] "*|"[correctness]") label="judgment:correctness" ;;
+            "[demotion] "*|"[demotion]") label="judgment:demotion" ;;
+            "[featured-approval] "*|"[featured-approval]") label="judgment:featured-approval" ;;
+            "[kind] "*|"[kind]") label="judgment:kind" ;;
+            "[maintainer] "*|"[maintainer]") label="judgment:maintainer" ;;
+            "[supersedes] "*|"[supersedes]") label="judgment:supersedes" ;;
+            "[topic] "*|"[topic]") label="judgment:topic" ;;
+          esac
+          if [ -n "$label" ]; then
+            gh issue edit "$ISSUE_NUMBER" --add-label "$label"
+          fi
