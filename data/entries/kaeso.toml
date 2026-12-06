@@ -1,0 +1,13 @@
+name = "Kaeso"
+kind = "app"
+repo = "https://github.com/logicplanes/kaeso"
+homepage = "https://kaeso.app"
+crates = []
+topics = ["llm-apps", "run-models"]
+category = "developer-tools"
+org_affiliated = false
+added = 2026-12-06
+
+[description]
+text = "Self-hosted AI gateway in Rust. One OpenAI- and Anthropic-compatible API for cloud providers and local models, with hard budgets, fallbacks, SSO and an MCP portal."
+source = "human"
