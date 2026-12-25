@@ -62,7 +62,7 @@ jobs:
           persist-credentials: false
 
       - name: Install Rust
-        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
 
       - name: Write the crate list
         run: bash scripts/ci/sandbox_check.sh list signal-history "${RUNNER_TEMP}/sandbox-list.jsonl"
@@ -95,7 +95,7 @@ jobs:
           path: ${{ runner.temp }}
 
       - name: Install Rust
-        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
 
       - name: Run the checks
         run: bash scripts/ci/sandbox_check.sh check "${RUNNER_TEMP}/sandbox-list.jsonl" "${RUNNER_TEMP}/build-checks.jsonl"
