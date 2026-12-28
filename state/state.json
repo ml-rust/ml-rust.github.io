@@ -1,132 +1,131 @@
 {
   "schema": 1,
-  "written": "2026-12-21",
+  "written": "2026-12-28",
   "summary": {
-    "headline": "Rust can ship real ML products today, but not every job replaces Python.",
-    "summary": "Rust is ready for local LLM serving, tokenization, vector and full-text search, dataframes, tabular ML and model files. Use it when you want a compact binary, one deploy target, or no Python runtime. Tensor work and GPU training run in Rust, but cross-machine training still points to PyTorch. Many vision, speech and ONNX paths call ONNX Runtime, libtorch or MLX, so check whether the work you care about is Rust or a wrapper. Keep Python for model conversion, weight export and dataset-prep helpers; serving, search, documents and tabular products can drop it.",
+    "headline": "Rust now ships real ML products in serving, search, data and numerics; training, vision and video still lean on native code.",
+    "summary": "Rust is the right choice for search, data plumbing, numerical work, document handling and self-hosted LLM serving; teams ship these on early-release crates. It is weaker where work still runs in wrapped C or C++: general vision inference, image generation, video codecs and parts of speech go through ONNX Runtime, stable-diffusion.cpp or whisper.cpp. Training works but is single-machine and early. Python stays for model conversion, quantization scripts and weight export, not at runtime.",
     "jobs": [
       {
         "topic": "run-models",
         "readiness": "usable",
         "python": "partly",
-        "verdict": "Local GGUF serving is real: [[blazr]] and [[candle-vllm]] expose OpenAI-style servers, [[mistralrs]] embeds as an SDK, and [[tract]], [[rten]], [[oxionnx]] and [[lele]] cover ONNX. Limits: young servers, uneven model coverage, some GPU paths unverified.",
+        "verdict": "[[blazr]] and [[candle-vllm]] serve quantized GGUF and SafeTensors models behind OpenAI-compatible APIs; [[mistralrs]] is an in-process SDK; [[tract]], [[lele]] and [[oxionnx]] run ONNX. Limits: early releases, uneven model coverage, native toolchains on some GPU paths.",
         "tools": [
-          "candle-vllm",
           "blazr",
+          "candle-vllm",
           "mistralrs",
           "llama-gguf",
           "furnace",
-          "tract",
           "oxionnx",
           "lele",
-          "rten",
-          "burn-onnx",
+          "oxibonsai",
+          "needle-rs",
           "burn",
-          "candle"
+          "candle",
+          "tract"
         ]
       },
       {
         "topic": "llm-apps",
         "readiness": "usable",
-        "python": "partly",
-        "verdict": "[[rig]] and [[awaken]] run agent loops with tools and live-tuned traces, datasets and evals; [[swiftide]] streams RAG; [[rmcp]] adds MCP; [[outlines-core]] forces schema output. Limits: early APIs break between releases, and awaken has no built-in shell or web tools.",
+        "python": "none",
+        "verdict": "Rust covers every need: [[rig]] and [[swiftide]] for agents and RAG, [[rmcp]] for MCP, [[async-openai]] and [[rust-genai]] for hosted APIs, [[outlines-core]] and [[rstructor]] for schemas; [[octomind]] brings budgets. Limit: unstable APIs and some limits remain yours.",
         "tools": [
           "rig",
-          "yoagent",
-          "awaken",
           "swiftide",
-          "llm",
           "rmcp",
           "rust-mcp-sdk",
+          "async-openai",
           "rust-genai",
-          "candle",
-          "mistralrs",
           "outlines-core",
-          "rstructor"
+          "llguidance",
+          "rstructor",
+          "langchain-rust",
+          "yoagent",
+          "octomind"
         ]
       },
       {
         "topic": "train-models",
-        "readiness": "usable",
+        "readiness": "early",
         "python": "partly",
-        "verdict": "[[burn]] and [[candle]] train networks on a GPU, and [[oxidizr]] trains transformer language models on Rust tensor stacks. [[flodl]] and [[pmetal]] add fine-tuning but wrap libtorch or MLX. Limit: cross-machine training is not mature; most teams still use Python for large runs.",
+        "verdict": "[[burn]] and [[candle]] train and fine-tune with autograd and GPU backends; [[oxidizr]] trains LLMs from config; [[boostr]] adds attention and quantization; [[nexar]] adds cross-node collectives. Limit: single-machine framework paths, no ZeRO or model parallelism, unstable APIs.",
         "tools": [
           "burn",
           "candle",
-          "oxidizr",
+          "boostr",
           "rumus",
+          "aprender",
           "rust-autograd",
           "rust-lstm",
-          "ruv-fann",
-          "rustyml",
-          "aprender",
-          "boostr",
-          "flodl",
-          "pmetal"
+          "oxidizr",
+          "nexar",
+          "bullet"
         ]
       },
       {
         "topic": "speech-audio",
         "readiness": "usable",
         "python": "partly",
-        "verdict": "Transcription, TTS, VAD and diarization all have Rust routes: [[blazr]], [[parakeet-rs]], [[any-tts]], [[earshot]], [[sonora]] and [[voxr]] cover core needs. Many ports still call ONNX Runtime or libtorch, and model export often stays Python.",
+        "verdict": "Local ASR, TTS and diarization have Rust implementations: [[voxr]], [[parakeet-rs]], [[transcribe-rs]], [[any-tts]], [[xn-ptts]], [[speakrs]], plus pure-Rust [[earshot]] VAD. Limit: several engines load ONNX Runtime or libtorch, and each covers a narrow model set.",
         "tools": [
-          "blazr",
+          "voxr",
           "any-tts",
+          "xn-ptts",
           "earshot",
           "sonora",
-          "xn-ptts",
-          "voxr",
           "mel-spec",
-          "parakeet-rs",
-          "cohere-transcribe-rs",
-          "qwen3-asr-rs",
+          "nnnoiseless",
           "speakrs",
-          "transcribe-rs"
+          "transcribe-rs",
+          "parakeet-rs",
+          "qwen3-asr-rs",
+          "qwen3-tts-rs"
         ]
       },
       {
         "topic": "text-search",
         "readiness": "ready",
-        "python": "partly",
-        "verdict": "Tokenization, embeddings, vector search and full-text search are strong: [[tokenizers]], [[fastembed-rs]], [[qdrant]], [[tantivy]] and [[meilisearch]] cover production paths. Hybrid search and reranking exist. Limit: some tokenizers and embedders still need native libraries for full parity.",
+        "python": "none",
+        "verdict": "Production-grade: [[qdrant]] and [[meilisearch]] are servers, [[seekstorm]] ships a server, [[tantivy]] is the core others build on, [[tokenizers]] and [[tiktoken-rs]] tokenize, [[model2vec-rs]] embeds in pure Rust. Limit: [[fastembed-rs]] wraps ONNX Runtime for broader models.",
         "tools": [
-          "tokenizers",
-          "kitoken",
-          "rust-tiktoken",
-          "splintr",
-          "model2vec-rs",
-          "fastembed-rs",
-          "tantivy",
           "qdrant",
-          "lancedb",
           "meilisearch",
           "seekstorm",
-          "lindera"
+          "tantivy",
+          "tokenizers",
+          "tiktoken-rs",
+          "model2vec-rs",
+          "bm25",
+          "hnswlib-rs",
+          "splintr",
+          "fastembed-rs",
+          "lancedb"
         ]
       },
       {
         "topic": "images-vision",
-        "readiness": "usable",
+        "readiness": "early",
         "python": "partly",
-        "verdict": "Image decode and transforms are covered by [[kornia-rs]] and [[imageproc]]; detection and segmentation run through [[usls]] or [[inference]], and generation has [[candle]] examples. Limit: [[kornia-slam]] serves SLAM-style motion more than general tracking, and detection paths typically wrap ONNX Runtime.",
+        "verdict": "Image processing is Rust: [[kornia-rs]], [[imageproc]], [[visioncortex]]; [[lele]] and [[oxionnx]] run YOLO detection and segmentation with no native engine. Broader detectors and image generation need [[usls]], [[inference]] or [[diffusion-rs]], which wrap native engines.",
         "tools": [
-          "candle",
           "kornia-rs",
           "imageproc",
-          "koharu",
-          "kornia-slam",
           "visioncortex",
+          "kornia-slam",
+          "lele",
+          "oxionnx",
           "usls",
           "inference",
-          "diffusion-rs"
+          "diffusion-rs",
+          "koharu"
         ]
       },
       {
         "topic": "video",
         "readiness": "early",
         "python": "none",
-        "verdict": "[[vidr]] handles GPU and CPU decode, model frames and encode; [[containr]] reads and writes MP4 and MKV; [[rav1r]] encodes AV1 in Rust. Limit: codec coverage has holes such as VP9 encode and CPU HEVC, and the stack is early.",
+        "verdict": "Early: [[vidr]] decodes H.264, HEVC, VP9 and AV1 and encodes H.264, HEVC and AV1 on GPU or CPU; [[rav1r]] is a Rust AV1 encoder; [[containr]] muxes MP4 and MKV. Limit: no VP9 encode, no CPU HEVC encode, HDR and interlaced input unsupported.",
         "tools": [
           "vidr",
           "containr",
@@ -137,371 +136,346 @@
         "topic": "documents",
         "readiness": "usable",
         "python": "partly",
-        "verdict": "OCR and PDF extraction are real: [[ocrs]] and [[franken-ocr]] run pure Rust, [[pdf-inspector]] extracts text. [[docling]] and [[oar-ocr]] add layout but wrap ONNX Runtime. Limit: the broadest office coverage leans on native components.",
+        "verdict": "Strong: [[ocrs]] and [[franken-ocr]] read scans; [[edgeparse]], [[pdf-inspector]], [[pdf-oxide]] and [[oxidizepdf]] extract and convert PDFs; [[oxidizepdf]] and [[docling]] chunk structure; [[docling]] and [[xberg]] cover office formats. Limit: OCR needs ONNX downloads, and some paths wrap native engines.",
         "tools": [
           "ocrs",
           "franken-ocr",
+          "edgeparse",
           "pdf-inspector",
           "pdf-oxide",
           "oxidizepdf",
-          "edgeparse",
-          "docling",
-          "oar-ocr",
           "rusto-rs",
-          "rust-paddle-ocr",
+          "oar-ocr",
+          "docling",
           "xberg"
         ]
       },
       {
         "topic": "tabular-ml",
-        "readiness": "ready",
-        "python": "partly",
-        "verdict": "[[perpetual]] gives boosted trees with export and explainability; [[linfa]] and [[smartcore]] cover classical models; [[augurs]] covers forecasting and anomalies; [[rust-automl]] compares models. Limit: GPU support is sparse and some tuning paths stay Python-bound.",
+        "readiness": "usable",
+        "python": "none",
+        "verdict": "Covered: [[linfa]], [[smartcore]] and [[aprender]] cover classical algorithms; [[perpetual]] adds boosted trees with SHAP and export; [[treeboost]] adds boosted trees with GPU backends but no SHAP; [[augurs]] forecasts; [[rust-automl]] tunes. Limit: depth trails scikit-learn, and plots are not included.",
         "tools": [
-          "perpetual",
           "linfa",
           "smartcore",
+          "perpetual",
+          "treeboost",
           "augurs",
           "rust-automl",
-          "treeboost",
           "aprender",
           "anofox-regression",
-          "clustering",
-          "hdbscan",
           "petal-clustering",
-          "egobox"
+          "hdbscan"
         ]
       },
       {
         "topic": "math-science",
-        "readiness": "usable",
-        "python": "partly",
-        "verdict": "[[ndarray]], [[faer]], [[rustfft]], [[statrs]], [[argmin]] and [[differential-equations]] cover arrays, linear algebra, FFT, statistics, optimization and ODEs. [[solvr]] and [[scirs]] map the SciPy roles onto Rust. Limit: breadth is uneven and some plotting or interop still needs Python.",
+        "readiness": "ready",
+        "python": "none",
+        "verdict": "Closest to Python: [[ndarray]], [[faer]], [[nalgebra]], [[rustfft]], [[sprs]], [[statrs]], [[argmin]], [[basin]], [[differential-equations]] and [[solvr]] cover the NumPy and SciPy surface. Limit: [[faer]] and [[solvr]] are early; [[solvr]] GPU paths use single precision.",
         "tools": [
           "ndarray",
           "faer",
+          "nalgebra",
           "rustfft",
+          "sprs",
           "statrs",
           "argmin",
+          "basin",
           "differential-equations",
           "solvr",
-          "scirs",
-          "numr",
-          "sprs",
-          "nalgebra",
-          "ndarray-linalg"
+          "ndarray-stats",
+          "scirs"
         ]
       },
       {
         "topic": "tensors-gpu",
         "readiness": "usable",
-        "python": "partly",
-        "verdict": "[[burn]], [[candle]], [[cubecl]] and [[numr]] run tensor code on GPUs, with [[burn]] and [[cubecl]] spanning vendors. [[boostr]] adds LLM ops, and [[oxicuda]] targets CUDA replacement. Limit: backend parity is uneven; ROCm, WebGPU precision and kernel coverage vary.",
+        "python": "none",
+        "verdict": "Real: [[burn]], [[candle]], [[numr]] and [[boostr]] run GPU tensors with autograd; [[cubecl]] compiles Rust kernels to CUDA, ROCm, Metal, Vulkan and WebGPU. Limit: backend parity varies, [[numr]] needs the CUDA toolkit, [[oxicuda]] and [[ug]] stay experimental.",
         "tools": [
           "burn",
           "candle",
           "cubecl",
           "numr",
           "boostr",
-          "rust-autograd",
           "oxicuda",
-          "rten",
           "ug",
-          "wgmath"
+          "rust-autograd"
         ]
       },
       {
         "topic": "data-formats",
         "readiness": "ready",
-        "python": "partly",
-        "verdict": "[[safetensors]], [[gguf]], [[arrow-rs]], [[datafusion]], [[polars]], [[hdf5-pure]], [[zarrs]] and [[hf-hub]] cover model files, columnar data and Hub access. Limit: full HDF5 write parity and a turnkey training-loop loader are still weak.",
+        "python": "none",
+        "verdict": "Broad: [[safetensors]] and [[gguf]] handle model files; [[arrow-rs]], [[polars]] and [[datafusion]] cover columnar data and SQL; [[hf-hub]] downloads models; [[zarrs]] and [[hdf5-pure]] cover arrays; [[npyz]] and [[ndarray-npy]] NumPy. Limit: several are early and some codecs use native libraries.",
         "tools": [
           "safetensors",
           "gguf",
           "arrow-rs",
-          "datafusion",
           "polars",
-          "hdf5-pure",
-          "zarrs",
-          "ndarray-npy",
-          "npyz",
+          "datafusion",
           "hf-hub",
-          "vortex",
-          "lance"
+          "zarrs",
+          "hdf5-pure",
+          "npyz",
+          "ndarray-npy",
+          "lance",
+          "vortex"
         ]
       }
     ],
     "use_now": [
       {
-        "project": "burn",
-        "use_for": "Train and run models on CPU, CUDA, Metal or WebGPU",
-        "why": "Rust-first autodiff, modules and multi-backend execution with training dashboard and checkpointing; APIs still move, so pin releases."
-      },
-      {
-        "project": "candle",
-        "use_for": "Run local models and build tensor pipelines",
-        "why": "Minimal Rust framework with strong model examples and GGUF support; good when you want control and can accept low-level code."
-      },
-      {
         "project": "mistralrs",
-        "use_for": "Embed local LLMs in a Rust app, server or agent",
-        "why": "Rust SDK with GGUF, multimodal, tool calling and structured output on CUDA and Metal; not an OpenAI server by itself."
+        "use_for": "In-process LLM inference SDK with GGUF and tool calling",
+        "why": "An in-process Rust SDK for text, multimodal, speech and embeddings, GGUF and SafeTensors, agents and an MCP client; the default build needs no C compiler."
       },
       {
-        "project": "polars",
-        "use_for": "Clean and transform tables in Rust",
-        "why": "Rust DataFrame engine with lazy queries and larger-than-RAM streaming; it is the practical replacement for much pandas work."
+        "project": "blazr",
+        "use_for": "OpenAI-compatible server for LLMs, speech and embeddings",
+        "why": "An app a team runs today: a binary serves chat, TTS and ASR over OpenAI, Anthropic and Ollama routes on CPU, CUDA, WebGPU or Metal."
       },
       {
-        "project": "arrow-rs",
-        "use_for": "Move columnar data between Rust systems",
-        "why": "Official Rust Arrow implementation with Parquet and streaming batches; use it as the data interchange layer."
+        "project": "tract",
+        "use_for": "ONNX and NNEF inference on CPU, GPU and embedded",
+        "why": "The most complete Rust ONNX runner here, handling wake-word, speech, LLM and vision graphs, including embedded ARM and WebAssembly targets."
       },
       {
-        "project": "tokenizers",
-        "use_for": "Tokenize text for model and search pipelines",
-        "why": "Rust tokenizer pipelines with Hub loading and saved tokenizer files; check optional native dependencies for your targets."
+        "project": "burn",
+        "use_for": "Deep learning framework with GPU backends and ONNX import",
+        "why": "JIT-compiles kernels for CUDA, ROCm, Metal, Vulkan and WebGPU, with autograd, transformer examples and ONNX import into Rust code."
       },
       {
         "project": "qdrant",
-        "use_for": "Serve vector search at production scale",
-        "why": "Rust vector database with filtering, sharding, quantization and hybrid search; use the Rust client for services."
+        "use_for": "Vector search server with filtering and hybrid search",
+        "why": "A Rust server used at scale: dense, sparse and multivector search, payload filters, quantization, sharding and replication behind REST and gRPC."
       },
       {
         "project": "tantivy",
-        "use_for": "Build full-text search into a Rust service",
-        "why": "Mature Rust search library with BM25 and incremental indexing; pair it with a server layer or a Rust search server."
+        "use_for": "Full-text search library to build your own index",
+        "why": "A mature Rust search core with BM25, facets, fast fields and multithreaded indexing; other tools build their search on it."
       },
       {
-        "project": "rust-genai",
-        "use_for": "Call hosted and local model APIs from Rust",
-        "why": "One client over many providers with streaming and tool calling; not a complete provider API, so test your endpoints."
+        "project": "arrow-rs",
+        "use_for": "Arrow columnar arrays and Parquet I/O",
+        "why": "The official Rust Arrow implementation: typed arrays, record batches, CSV, JSON and IPC; columnar engines read through it."
+      },
+      {
+        "project": "polars",
+        "use_for": "DataFrames with lazy queries and larger-than-RAM streaming",
+        "why": "A Rust query engine over Arrow with zero-copy sharing, lazy optimisation, streaming for data bigger than memory, and SQL, Python and Node bindings."
+      },
+      {
+        "project": "tokenizers",
+        "use_for": "Load and run Hugging Face tokenizers at speed",
+        "why": "Loads tokenizer.json and runs BPE, Unigram, WordPiece and WordLevel with multithreaded batch encoding; the reference Rust tokenizer many runtimes call."
       },
       {
         "project": "rmcp",
-        "use_for": "Build MCP clients and servers",
-        "why": "Rust MCP SDK with transports, tools and schema support; it implements the protocol, not a model runtime."
-      },
-      {
-        "project": "safetensors",
-        "use_for": "Read and write model weights safely",
-        "why": "Simple Rust format with zero-copy tensor reads; it is the safe interchange for weights, not a loader for every model."
-      },
-      {
-        "project": "fastembed-rs",
-        "use_for": "Create embeddings and rerankers locally",
-        "why": "Rust API over ONNX Runtime and candle backends with dense, sparse, image and reranking models; pick your ORT build per target."
+        "use_for": "Build MCP servers and clients for model tools",
+        "why": "The official Rust MCP SDK: tools, resources, prompts, tasks, sampling, stdio and Streamable HTTP transports, tracking the current protocol version."
       }
     ],
     "watch": [
       {
         "project": "oxionnx",
-        "use_for": "Pure-Rust ONNX inference with GPU paths",
-        "why": "Does the engine work in Rust with zero C or C++ dependencies and claims broad operator coverage; verify DirectML and CoreML paths before relying on them."
+        "use_for": "Pure-Rust ONNX engine with wgpu and CUDA paths",
+        "why": "Zero C or C++ dependencies, a wide operator set and control flow, but sampling is greedy-only and some GPU prediction paths are unverified."
       },
       {
-        "project": "lele",
-        "use_for": "Compile ONNX models to bare-metal Rust",
-        "why": "Ahead-of-time ONNX to Rust code for WASM and embedded targets is unusual and useful; it still lacks Loop and full Einsum support."
+        "project": "needle-rs",
+        "use_for": "Small WASM runtime for tool-calling models",
+        "why": "Runs Needle models in browsers, Workers and embedded targets with no server or API key; limited to tool selection, not general chat."
       },
       {
         "project": "cubecl",
-        "use_for": "Write GPU kernels in Rust across vendors",
-        "why": "Rust kernel language and JIT for CUDA, HIP, Metal, Metal SPIR-V, WebGPU and CPU; tensor cores are missing on WebGPU and odd instructions fail at compile time."
+        "use_for": "Write GPU kernels in Rust for many backends",
+        "why": "A Rust kernel language compiling to CUDA, ROCm, Metal, Vulkan, WebGPU and CPU; tensor-core paths are not yet available on WebGPU."
       },
       {
-        "project": "numr",
-        "use_for": "NumPy-role tensors with CUDA and WebGPU",
-        "why": "Rust tensors, linalg, FFT and autograd on native kernels without vendor math libraries; no ROCm and WebGPU stays F32, so check your target."
+        "project": "treeboost",
+        "use_for": "Gradient boosted trees with GPU backends",
+        "why": "Trains boosted trees with CPU vector and GPU backends; no ONNX or XGBoost export yet."
       },
       {
-        "project": "earshot",
-        "use_for": "Streaming voice activity detection in pure Rust",
-        "why": "Pure-Rust VAD with SIMD and no_std support down to microcontrollers; it is a detector, not a full speech stack, so pair it with ASR."
-      },
-      {
-        "project": "vidr",
-        "use_for": "Decode, model and encode video in Rust",
-        "why": "GPU video decode, frame tensors, restoration models and encode in one Rust stack; codec and Vulkan coverage still have gaps."
+        "project": "solvr",
+        "use_for": "SciPy-role solvers, signal and spatial routines on numr",
+        "why": "Covers optimization, ODE, DAE, PDE, signal, spatial and clustering on CPU, CUDA and WebGPU; WebGPU computes in single precision only."
       }
     ],
     "build_today": [
       {
-        "goal": "Local OpenAI-compatible LLM server for private models",
+        "goal": "Self-hosted OpenAI-compatible LLM endpoint",
         "stack": [
           "blazr",
-          "candle",
+          "hf-hub",
           "safetensors"
         ],
-        "why": "[[blazr]] ships the server and routes, [[candle]] supplies the Rust tensor and model layer, and [[safetensors]] handles weights. This keeps Python out of the serving path.",
-        "watch_out": "Model coverage and GPU validation are uneven, and CI has no GPU tests; test your model family and pin releases."
+        "why": "[[blazr]] is a Rust server for chat, speech and embeddings, [[hf-hub]] pulls weights, [[safetensors]] reads them zero-copy; no Python at runtime.",
+        "watch_out": "Early-release APIs can change and some model families are tested only on tiny checkpoints; pin versions."
       },
       {
-        "goal": "Private document question-answering over PDFs and office files",
-        "stack": [
-          "swiftide",
-          "fastembed-rs",
-          "qdrant",
-          "pdf-inspector",
-          "tokenizers"
-        ],
-        "why": "[[swiftide]] provides streaming RAG pipelines, [[pdf-inspector]] extracts PDF text, [[fastembed-rs]] embeds locally, [[qdrant]] stores vectors and [[tokenizers]] handles chunking. The runtime can stay in Rust.",
-        "watch_out": "OCR and layout quality vary by document; keep a fallback path for scanned pages and expect early API changes."
-      },
-      {
-        "goal": "Hybrid search service over private text and code",
-        "stack": [
-          "tantivy",
-          "qdrant",
-          "fastembed-rs",
-          "tokenizers"
-        ],
-        "why": "[[tantivy]] covers lexical search, [[qdrant]] covers vectors, [[fastembed-rs]] creates embeddings and rerankers, and [[tokenizers]] keeps token boundaries aligned.",
-        "watch_out": "Hybrid ranking needs tuning and some embedders call native ONNX Runtime; benchmark recall and latency on your corpus."
-      },
-      {
-        "goal": "Tabular scoring and forecasting service",
-        "stack": [
-          "perpetual",
-          "polars",
-          "arrow-rs",
-          "augurs"
-        ],
-        "why": "[[perpetual]] trains boosted trees with XGBoost and ONNX export, [[polars]] and [[arrow-rs]] handle tables, and [[augurs]] adds forecasting and anomaly detection. Many tabular products need no Python.",
-        "watch_out": "GPU support is limited and explainability depth varies; validate model export and monitoring before production."
-      },
-      {
-        "goal": "Tool-using agent over hosted and local models",
+        "goal": "Private-document RAG service with local embeddings",
         "stack": [
           "rig",
-          "rmcp",
-          "rust-genai",
-          "mistralrs"
+          "fastembed-rs",
+          "qdrant",
+          "tokenizers"
         ],
-        "why": "[[rig]] runs the agent loop over many providers, [[rmcp]] adds MCP tools, [[rust-genai]] reaches cloud and local endpoints, and [[mistralrs]] embeds local models with tools and structured output.",
-        "watch_out": "Agent libraries are early and break APIs; provider coverage and tool schemas need tests against your real stack."
+        "why": "[[rig]] runs the agent loop and retrieval, [[fastembed-rs]] embeds locally, [[qdrant]] stores and filters, [[tokenizers]] sizes chunks.",
+        "watch_out": "[[fastembed-rs]] embeds through ONNX Runtime, a native dependency; retries and limits are yours to wire."
+      },
+      {
+        "goal": "MCP tool server that coding agents can call",
+        "stack": [
+          "rmcp",
+          "rig"
+        ],
+        "why": "[[rmcp]] provides spec-current transports and tool macros; [[rig]] supplies the model loop, schemas and provider abstraction on top.",
+        "watch_out": "Sampling, roots and logging are deprecated in the protocol; [[rmcp]] alone ships no model loop."
+      },
+      {
+        "goal": "Scanned-document to clean Markdown pipeline",
+        "stack": [
+          "pdf-inspector",
+          "ocrs",
+          "edgeparse"
+        ],
+        "why": "[[pdf-inspector]] classifies pages, [[ocrs]] reads scans in pure Rust, [[edgeparse]] extracts tables and reading order from digital PDFs.",
+        "watch_out": "[[edgeparse]] covers born-digital extraction; OCR needs downloaded ONNX models and [[ocrs]] is CPU-oriented."
+      },
+      {
+        "goal": "On-device meeting transcription with speaker labels",
+        "stack": [
+          "parakeet-rs",
+          "earshot",
+          "transcribe-rs"
+        ],
+        "why": "[[earshot]] gates speech frames in pure Rust, [[parakeet-rs]] transcribes and diarizes, [[transcribe-rs]] adds fallback engines behind a shared trait.",
+        "watch_out": "[[parakeet-rs]] and [[transcribe-rs]] load ONNX Runtime or whisper.cpp; diarization has a speaker cap."
       }
     ],
     "holes_filled": [
       {
-        "hole": "OpenAI-style serving of local quantized LLMs",
+        "hole": "Serve a quantized LLM behind an OpenAI-compatible API in Rust",
         "filled_by": [
           "blazr",
           "candle-vllm",
           "furnace"
         ],
-        "note": "Rust servers ship without a Python runtime. [[furnace]] is a library whose row ships the server; its GGUF path runs on CPU. Python stays optional for quantization conversion."
+        "note": "[[blazr]] and [[candle-vllm]] are servers; [[furnace]] serves Burn and GGUF models in Rust. A team can drop a Python service at runtime, keeping Python only for optional conversion."
       },
       {
-        "hole": "ONNX model execution without a C or C++ runtime",
+        "hole": "Run ONNX models with no C or C++ runtime in the build",
         "filled_by": [
           "tract",
-          "rten",
           "oxionnx",
-          "lele"
+          "lele",
+          "burn-onnx"
         ],
-        "note": "[[oxionnx]], [[rten]] and [[lele]] run with no C or C++; [[tract]] needs a native build tool but does the engine work in Rust. Arbitrary models may still need operator hooks."
+        "note": "[[tract]] and [[oxionnx]] run ONNX, [[lele]] compiles graphs to Rust, [[burn-onnx]] generates Burn code; operator coverage and greedy-only sampling are the costs."
       },
       {
-        "hole": "Local tokenization, embeddings and reranking",
-        "filled_by": [
-          "tokenizers",
-          "fastembed-rs",
-          "model2vec-rs"
-        ],
-        "note": "Text can be prepared and embedded inside a Rust service. Python remains useful for Hub uploads and model conversion, not runtime inference."
-      },
-      {
-        "hole": "Vector, full-text and hybrid search",
+        "hole": "Full-text, vector and hybrid search as a running service",
         "filled_by": [
           "qdrant",
-          "tantivy",
           "meilisearch",
           "seekstorm"
         ],
-        "note": "A Rust search product can combine lexical and vector retrieval without Python. Choose a server for operations or a library for embedding."
+        "note": "[[qdrant]] and [[meilisearch]] are servers; [[seekstorm]] ships a multi-tenant engine. [[tantivy]] is a library core, so it fills the library path rather than the server path."
       },
       {
-        "hole": "Classical and boosted tabular ML",
+        "hole": "Tool calling over MCP into a maintained agent loop",
         "filled_by": [
-          "linfa",
-          "smartcore",
-          "perpetual",
-          "augurs"
+          "rmcp",
+          "rust-mcp-sdk",
+          "rig"
         ],
-        "note": "Regression, clustering, boosted trees and forecasting have Rust paths with export. Python can go for many tabular services, but check GPU and tuning needs."
+        "note": "Protocol, transports and the model loop exist in Rust; [[octomind]] also puts budgets and guardrails in config, while tracing and evaluation still need assembly."
       },
       {
-        "hole": "Autodiff and tensor execution across GPU backends",
+        "hole": "Force model output into a JSON schema with local validation",
         "filled_by": [
-          "burn",
-          "candle",
-          "cubecl",
-          "numr"
+          "outlines-core",
+          "llguidance",
+          "rstructor"
         ],
-        "note": "Rust can train and run tensor code on several vendors. Backend coverage and precision still vary, so test the exact GPU target."
+        "note": "Token-level constraints or derive-and-retry cover structured output; provider support differs, so choose per model rather than assuming one path works everywhere."
       },
       {
-        "hole": "Document parsing and OCR",
+        "hole": "Columnar data, Parquet and DataFrames without pandas",
         "filled_by": [
-          "ocrs",
-          "pdf-inspector",
-          "franken-ocr",
-          "docling"
-        ],
-        "note": "PDF text, scans and layout can be handled in Rust; [[ocrs]] and [[franken-ocr]] run with no native runtime, while [[docling]] wraps ONNX Runtime for its layout models."
-      },
-      {
-        "hole": "Model and columnar data formats",
-        "filled_by": [
-          "safetensors",
           "arrow-rs",
           "polars",
-          "hdf5-pure"
+          "datafusion"
         ],
-        "note": "Weights, Arrow tables, DataFrames and HDF5 have Rust implementations. Python can go for many pipelines; full HDF5 write parity is still limited."
+        "note": "Arrow, Parquet, lazy queries and SQL all run in Rust; Python bindings are optional, not required for the engine."
+      },
+      {
+        "hole": "FFT, linear algebra and statistics without NumPy and SciPy",
+        "filled_by": [
+          "rustfft",
+          "faer",
+          "ndarray",
+          "statrs"
+        ],
+        "note": "The numerical core of a Python pipeline can be replaced; [[faer]] is early and distribution coverage still trails SciPy."
+      },
+      {
+        "hole": "Read text from scans in pure Rust",
+        "filled_by": [
+          "ocrs",
+          "franken-ocr"
+        ],
+        "note": "Both run OCR with no C dependency; [[ocrs]] needs downloaded ONNX models and [[franken-ocr]] is CPU-only with a fixed model set."
       }
     ],
     "holes_open": [
       {
-        "hole": "Mature cross-machine distributed training",
-        "impact": "Teams training large models across nodes cannot yet rely on a Rust trainer: [[burn]] remote execution is beta, [[oxidizr]] is one-machine multi-GPU, and [[nexar]] is a transport, not a trainer.",
-        "workaround": "Use PyTorch with DeepSpeed, Megatron or FSDP for large runs; keep Rust for inference and one-machine training."
+        "hole": "Train one model across many machines",
+        "impact": "Large pretraining stays on Python stacks: [[oxidizr]] trains on a single machine and FSDP, ZeRO and model parallelism are unsupported.",
+        "workaround": "[[nexar]] gives QUIC collectives with CUDA and NCCL, but you write the training loop and there are no Python bindings."
       },
       {
-        "hole": "Full ONNX operator and framework coverage in pure Rust",
-        "impact": "Teams importing arbitrary PyTorch or TensorFlow exports hit missing operators: [[burn-onnx]] needs Rust hooks for unsupported ops and [[tract]] asks for ONNX when models come from newer TensorFlow.",
-        "workaround": "Convert to ONNX first, or keep Python ONNX Runtime and vendor C++ engines for the models that do not lower cleanly."
+        "hole": "GPU compute with no CUDA toolkit on the build machine",
+        "impact": "Teams wanting a pure-Rust CUDA build cannot ship paths that need nvcc or the toolkit; [[numr]] requires the toolkit for its CUDA backend.",
+        "workaround": "Target WebGPU, Vulkan or Metal where supported, or accept a native toolchain step for the CUDA build."
       },
       {
-        "hole": "Maintained multi-object tracking for video",
-        "impact": "Video teams lack a maintained general Rust object tracker; [[kornia-slam]] covers SLAM-style camera motion, while the dedicated tracker projects are unmaintained.",
-        "workaround": "Use OpenCV or a C++ tracker behind FFI, lean on [[kornia-slam]] for motion, or prototype on unmaintained crates."
+        "hole": "Convert GPTQ, AWQ and sharded PyTorch weights",
+        "impact": "[[compressr]] covers SafeTensors, GGUF, TCF and Q-quants only; [[candle-vllm]] conversion scripts are Python, so unusual checkpoints still need Python once.",
+        "workaround": "Run conversion in Python, then ship the GGUF or SafeTensors artifact and serve it from Rust."
       },
       {
-        "hole": "Full HDF5 write parity and parallel I/O in pure Rust",
-        "impact": "Scientific teams writing complex HDF5 files still need a native library; [[hdf5-pure]] has write gaps and [[hdf5-rust]] wraps the C HDF5 library.",
-        "workaround": "Use [[hdf5-rust]] with the native HDF5 library, or write through Python h5py, and keep Rust on the read path."
+        "hole": "Video encoding beyond GPU H.264, HEVC and AV1",
+        "impact": "[[vidr]] has no VP9 encode, no CPU HEVC encode and no HDR or interlaced input; [[rav1r]] ships no CLI or decoder.",
+        "workaround": "Keep FFmpeg for those paths, or premux existing streams with [[containr]] and limit [[vidr]] to the codecs it covers."
       },
       {
-        "hole": "Complete video codec coverage in the Rust media stack",
-        "impact": "Media pipelines hit codec gaps in [[vidr]] and [[containr]]: no VP9 encode, no CPU HEVC, no VA-API, and fragmented MP4 input rejected.",
-        "workaround": "Call FFmpeg through bindings or a Python worker for those paths, or constrain inputs to MP4 and MKV with H.264 or AV1."
+        "hole": "Train a tokenizer vocabulary in Rust",
+        "impact": "[[tokenizers]] runs inference only with a read-only loaded tokenizer, and [[sentencepiece-rs]] and [[sentencepiece-rust]] also skip training, so new vocabularies are built elsewhere.",
+        "workaround": "Train in Python with Hugging Face tokenizers or SentencePiece, then load tokenizer.json or a model file in Rust at runtime."
+      },
+      {
+        "hole": "Broad vision model coverage without ONNX Runtime or stable-diffusion.cpp",
+        "impact": "[[lele]] and [[oxionnx]] cover YOLO ONNX families in pure Rust, but broader detectors and image generation run through [[usls]], [[inference]] or [[diffusion-rs]] wrappers.",
+        "workaround": "Use [[lele]] or [[oxionnx]] for YOLO ONNX; accept ONNX Runtime or stable-diffusion.cpp for the rest, with [[kornia-rs]] for preprocessing."
       }
     ]
   },
   "charts": [
     {
       "chart": "engine",
-      "takeaway": "Rust ML work frequently sits in wrapped native engines or native code, so pure-Rust portability and safety benefits are uneven."
-    },
-    {
-      "chart": "gpu",
-      "takeaway": "GPU support is often unknown and fragmented across backends, making hardware acceleration a portability and deployment risk."
+      "takeaway": "Much of the ecosystem wraps native code or includes native components, so Rust is often the orchestration layer rather than the compute core."
     },
     {
       "chart": "releases",
-      "takeaway": "Release cadence is uneven, with actively shipped projects alongside stale ones, so dependency freshness must be checked."
+      "takeaway": "Many projects ship frequently, but a long tail is stale or unmaintained, so freshness must be checked per dependency."
+    },
+    {
+      "chart": "gpu",
+      "takeaway": "GPU support is fragmented and often undocumented, with multiple backends and many projects whose acceleration status is unknown."
     }
   ]
 }
